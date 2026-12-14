@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Zero-Money Skill-Swap Board</title>
+  <meta name="description" content="Trade 30-minute micro-skills with people in your community. No money, just fair swaps." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1c2b1f;
+      --ink-muted: #5a6a5d;
+      --paper: #faf8f3;
+      --paper-warm: #f2eee6;
+      --card: #ffffff;
+      --line: #e3e0d8;
+      --accent: #2f7d5c;
+      --accent-dark: #23624a;
+      --accent-soft: #e8f3ee;
+      --peach: #f3e6d8;
+      --peach-ink: #8a5a3a;
+      --danger: #c45b4a;
+      --danger-soft: #faeeec;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(28,43,31,0.06), 0 12px 28px rgba(28,43,31,0.06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: var(--accent); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    input, select, textarea {
+      font: inherit; color: inherit; width: 100%;
+      padding: 12px 14px; border: 1px solid var(--line);
+      border-radius: 10px; background: #fff; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #9fcab6; box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    textarea { resize: vertical; min-height: 84px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #3e4d41; }
+    .field { margin-bottom: 14px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* layout */
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 72px 0; }
+    .section-alt { background: var(--paper-warm); border-top: 1px solid #ece9e1; border-bottom: 1px solid #ece9e1; }
+
+    /* topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(250,248,243,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(227,224,216,0.8);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      width: 36px; height: 36px; background: var(--accent); color: #fff;
+      border-radius: 10px; display: grid; place-items: center; font-size: 18px; font-weight: 700;
+    }
+    .brand-name { font-family: 'Fraunces', Georgia, serif; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-name span { color: var(--accent); }
+    .nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-link {
+      background: none; border: 0; padding: 8px 10px; font-size: 14px; font-weight: 500;
+      color: var(--ink-muted); text-decoration: none; border-radius: 8px;
+    }
+    .nav-link:hover { color: var(--ink); background: rgba(0,0,0,0.03); }
+
+    /* buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; border: 1px solid transparent;
+      font-size: 14px; font-weight: 600; text-decoration: none;
+      transition: background .15s, transform .05s, box-shadow .15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-outline { background: transparent; border-color: #cfd8d2; color: var(--ink); }
+    .btn-outline:hover { background: #fff; border-color: #b9c7bf; }
+    .btn-ghost { background: transparent; color: var(--ink-muted); padding: 8px 12px; }
+    .btn-ghost:hover { background: rgba(0,0,0,0.04); color: var(--ink); }
+    .btn-small { padding: 8px 14px; font-size: 13px; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #f0d6d2; }
+    .btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    /* hero */
+    .hero { padding: 64px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: end; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 18px;
+    }
+    .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); border-radius: 2px; }
+    h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(36px, 5.5vw, 60px);
+      line-height: 1.08; letter-spacing: -0.02em;
+      margin: 0 0 20px; font-weight: 700;
+    }
+    h1 .soft { color: #6a8a78; font-style: italic; }
+    .hero-lead { font-size: 18px; color: #4a5a4e; max-width: 600px; margin: 0 0 28px; line-height: 1.75; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 28px; }
+    .hero-note { font-size: 13px; color: var(--ink-muted); display: flex; align-items: center; gap: 8px; }
+    .hero-note .dot { width: 7px; height: 7px; background: #7ab89a; border-radius: 50%; flex-shrink: 0; }
+
+    .hero-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 28px; box-shadow: var(--shadow);
+    }
+    .hero-card-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); margin-bottom: 18px; }
+    .swap-illustration { display: flex; flex-direction: column; gap: 14px; }
+    .swap-person { display: flex; gap: 14px; align-items: flex-start; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      font-weight: 700; font-size: 16px; flex-shrink: 0;
+    }
+    .avatar-a { background: #e6f1eb; color: #2f6f54; }
+    .avatar-b { background: var(--peach); color: var(--peach-ink); }
+    .swap-person .who { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+    .swap-person .skill { font-size: 13px; color: var(--ink-muted); line-height: 1.5; }
+    .swap-person .skill strong { color: var(--ink); font-weight: 600; }
+    .swap-divider {
+      display: flex; align-items: center; gap: 12px; padding-left: 6px;
+      color: var(--ink-muted); font-size: 12px; font-weight: 600;
+    }
+    .swap-divider::before, .swap-divider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+    .swap-divider-icon {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--paper-warm);
+      border: 1px solid var(--line); display: grid; place-items: center; font-size: 14px; color: var(--accent);
+    }
+    .hero-card-foot {
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 13px; color: var(--ink-muted);
+    }
+    .hero-card-foot .pill {
+      background: var(--accent-soft); color: var(--accent-dark);
+      padding: 4px 10px; border-radius: 20px; font-weight: 600; font-size: 12px;
+    }
+
+    /* stats */
+    .stats { padding: 10px 0 0; }
+    .stats-row { display: flex; gap: 32px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stat { display: flex; align-items: baseline; gap: 8px; }
+    .stat-num { font-family: 'Fraunces', Georgia, serif; font-size: 22px; font-weight: 700; color: var(--ink); }
+    .stat-label { font-size: 14px; color: var(--ink-muted); }
+
+    /* section headings */
+    .section-head { margin-bottom: 32px; }
+    .section-head h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(28px, 4vw, 40px); line-height: 1.15;
+      margin: 0 0 10px; letter-spacing: -0.01em;
+    }
+    .section-head p { margin: 0; color: var(--ink-muted); font-size: 17px; max-width: 640px; }
+    .section-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+
+    /* how it works */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .step { padding: 6px 0; }
+    .step-num {
+      width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft);
+      color: var(--accent); display: grid; place-items: center;
+      font-weight: 700; font-size: 16px; margin-bottom: 16px;
+    }
+    .step h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+    .step p { margin: 0; color: var(--ink-muted); font-size: 15px; line-height: 1.7; }
+
+    /* board controls */
+    .board-toolbar {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+      margin-bottom: 22px; padding: 18px; background: #fff;
+      border: 1px solid var(--line); border-radius: var(--radius);
+    }
+    .board-toolbar .field { margin-bottom: 0; }
+    .board-toolbar .search-field { flex: 2; min-width: 220px; }
+    .board-toolbar .filter-field { flex: 1; min-width: 160px; }
+    .board-toolbar .toolbar-actions { margin-left: auto; display: flex; gap: 10px; align-items: flex-end; }
+
+    /* listings */
+    .listings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; display: flex; flex-direction: column;
+      transition: box-shadow .2s, transform .2s;
+    }
+    .card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+    .tag {
+      display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      background: #f0efea; color: #5e6a61;
+    }
+    .tag-creative { background: #f6eee6; color: #8a5a3a; }
+    .tag-tech { background: #eaf1f6; color: #4a6a82; }
+    .tag-language { background: #eef3e8; color: #5a6e42; }
+    .tag-life { background: #f3eee8; color: #6e6256; }
+    .tag-academic { background: #eceef6; color: #5a6082; }
+    .format { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+    .swap-block { margin-bottom: 14px; }
+    .swap-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); margin-bottom: 4px; display: block; }
+    .swap-value { font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--ink); }
+    .swap-detail { font-size: 13px; color: var(--ink-muted); margin-top: 4px; line-height: 1.55; }
+    .swap-arrow { color: #b8c5bc; font-size: 18px; margin: 2px 0 10px; line-height: 1; }
+    .card-meta {
+      margin-top: auto; padding-top: 16px; border-top: 1px solid #efede8;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+    }
+    .person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .person-avatar {
+      width: 32px; height: 32px; border-radius: 9px; background: var(--paper-warm);
+      border: 1px solid var(--line); display: grid; place-items: center;
+      font-size: 13px; font-weight: 700; color: #5a6a5d; flex-shrink: 0;
+    }
+    .person-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .person-sub { font-size: 12px; color: var(--ink-muted); }
+    .card-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .empty-state {
+      grid-column: 1 / -1; padding: 48px 24px; text-align: center;
+      background: #fff; border: 1px dashed #d6dcd7; border-radius: var(--radius);
+      color: var(--ink-muted);
+    }
+    .empty-state h3 { margin: 0 0 6px; color: var(--ink); font-size: 18px; }
+    .empty-state p { margin: 0; font-size: 15px; }
+
+    /* modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(28,43,31,0.35);
+      display: none; align-items: center; justify-content: center;
+      padding: 24px; z-index: 100; overflow-y: auto;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 640px;
+      border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      margin: auto;
+    }
+    .modal-sm { max-width: 480px; }
+    .modal-header {
+      padding: 22px 24px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    }
+    .modal-header h2 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 28px; line-height: 1.2; }
+    .modal-header p { margin: 6px 0 0; color: var(--ink-muted); font-size: 14px; }
+    .close-btn {
+      background: none; border: 0; font-size: 26px; line-height: 1; color: #7a8680;
+      padding: 0 0 0 8px; cursor: pointer;
+    }
+    .close-btn:hover { color: var(--ink); }
+    .modal-body { padding: 22px 24px 26px; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding-top: 8px; flex-wrap: wrap; }
+    .form-note { font-size: 12px; color: var(--ink-muted); margin-top: 10px; line-height: 1.6; }
+    .form-error { font-size: 13px; color: var(--danger); margin-top: 10px; min-height: 1.2em; }
+    .form-ok { font-size: 13px; color: var(--accent-dark); margin-top: 10px; min-height: 1.2em; }
+
+    /* detail / request panel */
+    .detail-swap {
+      background: var(--paper-warm); border: 1px solid #ece9e1; border-radius: 12px;
+      padding: 18px; margin-bottom: 20px;
+    }
+    .detail-row { margin-bottom: 12px; }
+    .detail-row:last-child { margin-bottom: 0; }
+
+    /* inbox / requests */
+    .inbox-layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; min-height: 420px; }
+    .inbox-list {
+      border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .inbox-list-head { padding: 16px 18px; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .inbox-items { overflow-y: auto; max-height: 480px; }
+    .inbox-item {
+      padding: 14px 18px; border-bottom: 1px solid #efede8; cursor: pointer; background: #fff;
+    }
+    .inbox-item:hover { background: #faf9f6; }
+    .inbox-item.active { background: var(--accent-soft); }
+    .inbox-item:last-child { border-bottom: 0; }
+    .inbox-item-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .inbox-item-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .inbox-item-sub { font-size: 12px; color: var(--ink-muted); }
+    .status-pill {
+      display: inline-flex; padding: 3px 8px; border-radius: 20px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .04em; flex-shrink: 0;
+    }
+    .status-pending { background: #f6f0df; color: #7a6530; }
+    .status-accepted { background: #e6f2ec; color: #2f6f54; }
+    .status-declined { background: #f6ecea; color: #8a4a40; }
+    .status-completed { background: #eceef2; color: #5a6272; }
+    .inbox-detail {
+      border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .inbox-detail-empty { margin: auto; padding: 40px 24px; text-align: center; color: var(--ink-muted); }
+    .thread-head { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .thread-head h3 { margin: 0 0 4px; font-size: 18px; }
+    .thread-head p { margin: 0; font-size: 13px; color: var(--ink-muted); }
+    .thread-meta { padding: 14px 20px; background: var(--paper-warm); border-bottom: 1px solid var(--line); font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
+    .thread-meta-row { display: flex; gap: 8px; }
+    .thread-meta-row .k { color: var(--ink-muted); min-width: 90px; flex-shrink: 0; }
+    .thread-meta-row .v { color: var(--ink); font-weight: 500; }
+    .thread-actions { padding: 12px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .meeting-link-row { display: flex; gap: 8px; align-items: flex-end; padding: 12px 20px; border-bottom: 1px solid var(--line); background: #fbfdfb; }
+    .meeting-link-row .field { flex: 1; margin: 0; }
+    .messages { flex: 1; padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 180px; max-height: 320px; background: #fcfcfa; }
+    .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.55; }
+    .msg.mine { align-self: flex-end; background: var(--accent-soft); color: #1f3a2e; border-bottom-right-radius: 4px; }
+    .msg.theirs { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+    .msg-meta { font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+    .msg.mine .msg-meta { text-align: right; }
+    .compose { padding: 14px 20px; border-top: 1px solid var(--line); display: flex; gap: 10px; }
+    .compose input { flex: 1; }
+    .messages-empty { margin: auto; color: var(--ink-muted); font-size: 14px; text-align: center; padding: 24px; }
+
+    /* profile bar */
+    .profile-bar {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      font-size: 13px;
+    }
+    .profile-bar .who { font-weight: 600; }
+    .profile-bar .muted { color: var(--ink-muted); }
+
+    /* notice banner */
+    .notice {
+      padding: 14px 18px; border-radius: 10px; font-size: 14px; line-height: 1.6; margin-bottom: 20px;
+    }
+    .notice-warn { background: #fbf6e8; border: 1px solid #efe3b8; color: #6a5a2a; }
+    .notice-info { background: var(--accent-soft); border: 1px solid #cfe3d8; color: #2a5a45; }
+    .notice strong { font-weight: 700; }
+    .notice code { background: rgba(0,0,0,0.05); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+    /* footer */
+    .footer { padding: 36px 0 48px; color: var(--ink-muted); font-size: 14px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 28px; }
+    .footer-brand { font-family: 'Fraunces', Georgia, serif; font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--ink-muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+
+    /* toast */
+    .toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: #1c2b1f; color: #fff; padding: 12px 18px; border-radius: 10px;
+      font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); max-width: 320px;
+      animation: toastIn .2s ease-out;
+    }
+    @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* responsive */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .listings { grid-template-columns: repeat(2, 1fr); }
+      .inbox-layout { grid-template-columns: 1fr; }
+      .inbox-items { max-height: 240px; }
+    }
+    @media (max-width: 680px) {
+      .section { padding: 52px 0; }
+      .topbar-inner { padding: 12px 18px; }
+      .wrap { padding: 0 18px; }
+      .steps { grid-template-columns: 1fr; gap: 10px; }
+      .listings { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      .board-toolbar { flex-direction: column; align-items: stretch; }
+      .board-toolbar .toolbar-actions { margin-left: 0; }
+      .nav .nav-link.hide-mobile { display: none; }
+      .msg { max-width: 90%; }
+      .hero { padding: 40px 0 28px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="SkillSwap home">
+        <div class="brand-mark" aria-hidden="true">⇄</div>
+        <div class="brand-name">Skill<span>Swap</span></div>
+      </a>
+      <nav class="nav">
+        <a class="nav-link hide-mobile" href="#how">How it works</a>
+        <a class="nav-link hide-mobile" href="#board">Browse swaps</a>
+        <a class="nav-link" href="#inbox" id="navInbox">My swaps</a>
+        <div id="authArea">
+          <button class="btn btn-primary btn-small" id="btnSignIn">Sign in</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <!-- HERO -->
+  <main id="top" class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">A zero-money community board</p>
+        <h1>Trade a skill.<br><span class="soft">Learn something new.</span></h1>
+        <p class="hero-lead">
+          SkillSwap connects people who want to exchange 30-minute micro-skills — no payments, no subscriptions. Offer something you know, find something you want to learn, and swap.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#board">Browse the board</a>
+          <button class="btn btn-outline" id="btnHeroPost">Post a swap</button>
+        </div>
+        <p class="hero-note"><span class="dot" aria-hidden="true"></span>Free to use. Built around fair, 30-minute exchanges.</p>
+      </div>
+
+      <div class="hero-card" aria-label="Example skill swap">
+        <div class="hero-card-label">A real kind of swap</div>
+        <div class="swap-illustration">
+          <div class="swap-person">
+            <div class="avatar avatar-a">M</div>
+            <div>
+              <div class="who">Maya offers</div>
+              <div class="skill"><strong>Basic video editing</strong> — cuts, captions, and exporting for social media (30 min)</div>
+            </div>
+          </div>
+          <div class="swap-divider"><span class="swap-divider-icon" aria-hidden="true">⇄</span></div>
+          <div class="swap-person">
+            <div class="avatar avatar-b">J</div>
+            <div>
+              <div class="who">Jonas offers</div>
+              <div class="skill"><strong>Guitar chord basics</strong> — 5 easy chords and a simple strumming pattern (30 min)</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card-foot">
+          <span>30 minutes each, no money involved</span>
+          <span class="pill">Fair swap</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="wrap">
+      <div class="stats-row">
+        <div class="stat"><span class="stat-num" id="statListings">0</span><span class="stat-label">active swaps</span></div>
+        <div class="stat"><span class="stat-num">30 min</span><span class="stat-label">per session</span></div>
+        <div class="stat"><span class="stat-num">$0</span><span class="stat-label">always free</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-alt" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps to a fair swap</h2>
+        <p>Small skills are easier to share than you think. A focused 30 minutes is enough to be genuinely useful.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Post what you can offer</h3>
+          <p>Share a micro-skill you can teach in 30 minutes — editing a clip, practicing conversation, setting up a spreadsheet, tuning a guitar.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Find a match</h3>
+          <p>Browse what others are offering and looking for. When you spot a good fit, send a swap request with a time that works for you.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Meet and swap</h3>
+          <p>Connect over a video call (or in person), trade 30 minutes each, and both walk away knowing something new. No money changes hands.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- BOARD -->
+  <section class="section" id="board">
+    <div class="wrap">
+      <div class="section-head section-head-row">
+        <div>
+          <p class="eyebrow">The board</p>
+          <h2>Browse skill swaps</h2>
+          <p>See what people nearby (and online) are offering. Filter by category or search for a skill.</p>
+        </div>
+        <div>
+          <button class="btn btn-primary" id="btnBoardPost">+ Post a swap</button>
+        </div>
+      </div>
+
+      <div id="configNotice" class="notice notice-warn" style="display:none;">
+        <strong>Demo mode.</strong> Supabase isn't configured yet, so the board is showing sample listings and actions are stored locally in your browser. To go live, add your project URL and anon key in <code>index.html</code> (see <code>CONFIG</code>) and run <code>supabase-schema.sql</code> in your Supabase project.
+      </div>
+
+      <div class="board-toolbar">
+        <div class="field search-field">
+          <label for="searchInput">Search a skill</label>
+          <input type="text" id="searchInput" placeholder="Try “video editing”, “Spanish”, “guitar”…" />
+        </div>
+        <div class="field filter-field">
+          <label for="categoryFilter">Category</label>
+          <select id="categoryFilter">
+            <option value="all">All categories</option>
+            <option value="Creative">Creative</option>
+            <option value="Tech">Tech</option>
+            <option value="Language">Language</option>
+            <option value="Life skills">Life skills</option>
+            <option value="Academic">Academic</option>
+          </select>
+        </div>
+        <div class="field filter-field">
+          <label for="formatFilter">Format</label>
+          <select id="formatFilter">
+            <option value="all">Any format</option>
+            <option value="Video call">Video call</option>
+            <option value="In-person">In-person</option>
+            <option value="Async">Async</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="listings" id="listings">
+        <!-- cards render here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- INBOX / MY SWAPS -->
+  <section class="section section-alt" id="inbox">
+    <div class="wrap">
+      <div class="section-head section-head-row">
+        <div>
+          <p class="eyebrow">Your swaps</p>
+          <h2>Requests & messages</h2>
+          <p>When someone proposes a swap, it shows up here. Accept a request, share a meeting link, and coordinate the details.</p>
+        </div>
+        <div id="inboxProfile"></div>
+      </div>
+
+      <div id="inboxSignedOut" class="notice notice-info">
+        <strong>Sign in to manage your swaps.</strong> Once you're signed in, you can post listings, send requests, and message people to coordinate a 30-minute session.
+      </div>
+
+      <div id="inboxSignedIn" style="display:none;">
+        <div class="inbox-layout">
+          <div class="inbox-list">
+            <div class="inbox-list-head">
+              <span>Inbox</span>
+              <button class="btn btn-ghost btn-small" id="btnRefreshInbox" title="Refresh">Refresh</button>
+            </div>
+            <div class="inbox-items" id="requestList">
+              <!-- request items -->
+            </div>
+          </div>
+          <div class="inbox-detail" id="requestDetail">
+            <div class="inbox-detail-empty" id="requestDetailEmpty">
+              <p><strong>No request selected.</strong></p>
+              <p style="margin:6px 0 0; font-size:14px;">Pick a conversation from the inbox to see details and messages.</p>
+            </div>
+            <div id="requestDetailContent" style="display:none; flex-direction:column; min-height:0; height:100%;">
+              <div class="thread-head">
+                <div style="display:flex; justify-content:space-between; gap:12px; align-items:flex-start;">
+                  <div>
+                    <h3 id="threadTitle">Swap</h3>
+                    <p id="threadSubtitle"></p>
+                  </div>
+                  <span class="status-pill status-pending" id="threadStatus">pending</span>
+                </div>
+              </div>
+              <div class="thread-meta">
+                <div class="thread-meta-row"><span class="k">They're offering</span><span class="v" id="threadTheirOffer"></span></div>
+                <div class="thread-meta-row"><span class="k">Proposed time</span><span class="v" id="threadSlot"></span></div>
+                <div class="thread-meta-row"><span class="k">Note</span><span class="v" id="threadNote"></span></div>
+                <div class="thread-meta-row" id="threadMeetingRow" style="display:none;"><span class="k">Meeting link</span><span class="v" id="threadMeeting"></span></div>
+              </div>
+              <div class="thread-actions" id="threadActions"></div>
+              <div class="meeting-link-row" id="meetingLinkRow" style="display:none;">
+                <div class="field">
+                  <label for="meetingLinkInput">Meeting link (Google Meet / Zoom / Jitsi)</label>
+                  <input type="url" id="meetingLinkInput" placeholder="https://meet.google.com/..." />
+                </div>
+                <button class="btn btn-primary btn-small" id="btnSaveMeeting">Save link</button>
+              </div>
+              <div class="messages" id="messages"></div>
+              <div class="compose">
+                <input type="text" id="messageInput" placeholder="Write a message to coordinate…" maxlength="1000" />
+                <button class="btn btn-primary btn-small" id="btnSendMessage">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / FOOTER NOTE -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The idea</p>
+        <h2>Small skills, real value</h2>
+        <p style="max-width: 720px;">
+          Not every skill needs a course or a paycheck. Sometimes you just need 30 minutes with someone who knows the thing you don't — and you probably know something they want to learn too. SkillSwap makes that trade easy, friendly, and free.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <div class="footer-brand">SkillSwap</div>
+        <div>A zero-money skill-swap board. Trade skills, not cash.</div>
+      </div>
+      <div class="footer-links">
+        <a href="#how">How it works</a>
+        <a href="#board">Browse swaps</a>
+        <a href="#inbox">My swaps</a>
+      </div>
+    </div>
+  </footer>
+  <!-- POST MODAL -->
+  <div class="modal-backdrop" id="postModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Post a skill swap</h2>
+          <p>Share what you can offer and what you'd like in return.</p>
+        </div>
+        <button class="close-btn" data-close="postModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="postForm">
+          <div class="field-row">
+            <div class="field">
+              <label for="postName">Your name</label>
+              <input type="text" id="postName" placeholder="e.g. Maya" required maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="postLocation">Location / timezone</label>
+              <input type="text" id="postLocation" placeholder="e.g. Berlin / CET" maxlength="60" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="postCategory">Category</label>
+              <select id="postCategory">
+                <option value="Creative">Creative</option>
+                <option value="Tech">Tech</option>
+                <option value="Language">Language</option>
+                <option value="Life skills">Life skills</option>
+                <option value="Academic">Academic</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="postFormat">Format</label>
+              <select id="postFormat">
+                <option value="Video call">Video call</option>
+                <option value="In-person">In-person</option>
+                <option value="Async">Async</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="postOffering">I can offer (30 min)</label>
+            <input type="text" id="postOffering" placeholder="e.g. Basic video editing for Reels/TikTok" required maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="postOfferingDetails">A bit more about what you'll teach (optional)</label>
+            <textarea id="postOfferingDetails" placeholder="What will the other person walk away knowing?" maxlength="280"></textarea>
+          </div>
+          <div class="field">
+            <label for="postSeeking">I'm looking to learn</label>
+            <input type="text" id="postSeeking" placeholder="e.g. Beginner guitar chords" required maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="postSeekingDetails">What you're hoping to get (optional)</label>
+            <textarea id="postSeekingDetails" placeholder="Any specifics that would help a good match find you" maxlength="280"></textarea>
+          </div>
+          <div class="field">
+            <label for="postAvailability">General availability (optional)</label>
+            <input type="text" id="postAvailability" placeholder="e.g. Weekday evenings or Saturday mornings" maxlength="100" />
+          </div>
+          <div class="form-error" id="postError"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close="postModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnPostSubmit">Post swap</button>
+          </div>
+          <p class="form-note">By posting, you're offering a friendly 30-minute exchange. No payments, no commercial services.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- REQUEST MODAL -->
+  <div class="modal-backdrop" id="requestModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Propose a swap</h2>
+          <p id="requestModalSub">Send a friendly swap proposal.</p>
+        </div>
+        <button class="close-btn" data-close="requestModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-swap">
+          <div class="detail-row">
+            <span class="swap-label">They offer</span>
+            <div class="swap-value" id="reqOffering"></div>
+            <div class="swap-detail" id="reqOfferingDetails"></div>
+          </div>
+          <div class="detail-row">
+            <span class="swap-label">They want</span>
+            <div class="swap-value" id="reqSeeking"></div>
+          </div>
+        </div>
+        <form id="requestForm">
+          <input type="hidden" id="requestSwapId" />
+          <div class="field">
+            <label for="reqYourOffer">What you can offer in return</label>
+            <input type="text" id="reqYourOffer" placeholder="e.g. I can teach you basic Spanish greetings" required maxlength="140" />
+          </div>
+          <div class="field">
+            <label for="reqSlot">Proposed time</label>
+            <input type="text" id="reqSlot" placeholder="e.g. Tuesday 6pm CET / flexible this weekend" maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="reqNote">Note (optional)</label>
+            <textarea id="reqNote" placeholder="Say hi and share any helpful context" maxlength="400"></textarea>
+          </div>
+          <div class="form-error" id="requestError"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close="requestModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnRequestSubmit">Send request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2>Sign in</h2>
+          <p>Sign in to post a swap, send requests, and message people.</p>
+        </div>
+        <button class="close-btn" data-close="authModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="authConfigWarning" class="notice notice-warn" style="display:none; margin-bottom:16px;">
+          Supabase isn't configured yet. Add your project URL and anon key in <code>index.html</code> to enable real sign-in.
+        </div>
+        <form id="authForm">
+          <div class="field">
+            <label for="authEmail">Email address</label>
+            <input type="email" id="authEmail" placeholder="you@example.com" required />
+          </div>
+          <div class="form-error" id="authError"></div>
+          <div class="form-ok" id="authOk"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close="authModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnAuthSubmit">Send magic link</button>
+          </div>
+          <p class="form-note">We'll email you a magic link — no password needed. You can also enable Google OAuth in Supabase and add a button here.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toasts" aria-live="polite" aria-atomic="true"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script>
+    /************************************************************
+     * CONFIG — replace with your Supabase project values.
+     * Find them in: Supabase Dashboard > Project Settings > API
+     ************************************************************/
+    const CONFIG = {
+      SUPABASE_URL: "https://YOUR_PROJECT_ID.supabase.co",
+      SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY",
+      // Where magic links redirect back to. For local testing you can use
+      // the exact page URL. For production, set your deployed site URL.
+      REDIRECT_TO: window.location.origin + window.location.pathname
+    };
+
+    const isConfigured = () => {
+      return CONFIG.SUPABASE_URL && !CONFIG.SUPABASE_URL.includes("YOUR_PROJECT_ID")
+        && CONFIG.SUPABASE_ANON_KEY && !CONFIG.SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")
+        && window.supabase && window.supabase.createClient;
+    };
+
+    const sb = isConfigured() ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+
+    /************************************************************
+     * DEMO DATA (used when Supabase isn't configured)
+     ************************************************************/
+    const DEMO_LISTINGS = [
+      { id: "d1", category: "Creative", format: "Video call", offering: "Basic video editing for Reels/TikTok", offering_details: "I can show you cuts, captions, simple transitions, and how to export for social. Bring one clip.", seeking: "Beginner guitar chords", seeking_details: "I want to learn 5 easy chords and a simple strumming pattern.", availability: "Weekday evenings", display_name: "Maya R.", location: "Berlin / CET", created_at: new Date(Date.now() - 3600000 * 5).toISOString(), user_id: "demo1" },
+      { id: "d2", category: "Language", format: "Video call", offering: "Conversational Spanish practice", offering_details: "Friendly 30-minute practice focused on everyday situations (cafe, travel, intros). Intermediate-friendly.", seeking: "Excel basics / spreadsheet help", seeking_details: "Formulas, sorting, and making a simple budget sheet.", availability: "Weekends", display_name: "Luis A.", location: "Mexico City / CST", created_at: new Date(Date.now() - 3600000 * 26).toISOString(), user_id: "demo2" },
+      { id: "d3", category: "Tech", format: "Async", offering: "Personal website feedback", offering_details: "I'll review your portfolio/site and give clear, practical notes on layout, copy, and clarity.", seeking: "Help with pronunciation (English)", seeking_details: "I'd love gentle feedback on my spoken English.", availability: "Flexible, async over 2 days", display_name: "Priya K.", location: "London / GMT", created_at: new Date(Date.now() - 3600000 * 48).toISOString(), user_id: "demo3" },
+      { id: "d4", category: "Creative", format: "In-person", offering: "Sourdough starter & first loaf basics", offering_details: "How to feed a starter and bake a simple beginner loaf. I can share some starter too.", seeking: "Phone photography tips", seeking_details: "How to take better photos of food and everyday moments with an iPhone.", availability: "Saturday mornings", display_name: "Tom H.", location: "Portland, OR", created_at: new Date(Date.now() - 3600000 * 72).toISOString(), user_id: "demo4" },
+      { id: "d5", category: "Academic", format: "Video call", offering: "Maths study help (GCSE / high school)", offering_details: "Patient help with algebra and word problems. Bring your questions.", seeking: "Intro to digital drawing", seeking_details: "How to start with a simple tablet/app and basic layers.", availability: "Tues & Thurs after 5pm", display_name: "Aisha N.", location: "Manchester / GMT", created_at: new Date(Date.now() - 3600000 * 6).toISOString(), user_id: "demo5" },
+      { id: "d6", category: "Life skills", format: "Video call", offering: "CV / resume polish", offering_details: "I'll help you tighten wording, structure, and clarity for one page. No recruiting, just friendly feedback.", seeking: "Italian basics", seeking_details: "Greetings, numbers, and ordering food — I'm planning a trip.", availability: "Lunchtime or evenings", display_name: "Elena V.", location: "Toronto / EST", created_at: new Date(Date.now() - 3600000 * 30).toISOString(), user_id: "demo6" }
+    ];
+
+    /************************************************************
+     * STATE
+     ************************************************************/
+    let currentUser = null;
+    let currentProfile = null;
+    let listings = [];
+    let requests = []; // swap_requests involving me
+    let activeRequestId = null;
+    let activeMessages = [];
+    let realtimeChannel = null;
+    let pendingAction = null; // e.g. {type:'post'} or {type:'request', swapId}
+
+    // Demo local state
+    const DEMO_KEY = "skillswap_demo";
+    function loadDemoState() {
+      try { return JSON.parse(localStorage.getItem(DEMO_KEY)) || {}; } catch { return {}; }
+    }
+    function saveDemoState(patch) {
+      const next = { ...loadDemoState(), ...patch };
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next));
+      return next;
+    }
+    function getDemoListings() {
+      const s = loadDemoState();
+      const userListings = s.myListings || [];
+      const hidden = new Set(s.hiddenDemoIds || []);
+      return [...userListings, ...DEMO_LISTINGS.filter(d => !hidden.has(d.id))];
+    }
+    function getDemoRequests() { return loadDemoState().myRequests || []; }
+    function getDemoMessages() { return loadDemoState().myMessages || []; }
+
+    /************************************************************
+     * UTILITIES
+     ************************************************************/
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const uid = () => "local_" + Math.random().toString(36).slice(2, 10);
+
+    function toast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      $("toasts").appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .2s"; setTimeout(() => el.remove(), 200); }, 2800);
+    }
+
+    function timeAgo(iso) {
+      const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+      if (s < 60) return "just now";
+      const m = Math.floor(s / 60); if (m < 60) return m + "m ago";
+      const h = Math.floor(m / 60); if (h < 24) return h + "h ago";
+      const d = Math.floor(h / 24); return d + "d ago";
+    }
+
+    function categoryClass(cat) {
+      const map = { "Creative": "tag-creative", "Tech": "tag-tech", "Language": "tag-language", "Life skills": "tag-life", "Academic": "tag-academic" };
+      return map[cat] || "";
+    }
+
+    function initials(name) {
+      return (name || "?").trim().split(/\s+/).slice(0,2).map(p => p[0]).join("").toUpperCase();
+    }
+
+    function formatTime(iso) {
+      try { return new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); }
+      catch { return iso; }
+    }
+
+    function openModal(id) {
+      const el = $(id);
+      if (!el) return;
+      el.classList.add("show");
+      el.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal(id) {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove("show");
+      el.setAttribute("aria-hidden", "true");
+      if (!document.querySelector(".modal-backdrop.show")) document.body.style.overflow = "";
+    }
+    function closeAllModals() { document.querySelectorAll(".modal-backdrop.show").forEach(m => closeModal(m.id)); }
+
+    /************************************************************
+     * RENDER: LISTINGS
+     ************************************************************/
+    function renderListings() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const cat = $("categoryFilter").value;
+      const fmt = $("formatFilter").value;
+      const filtered = listings.filter(item => {
+        const matchCat = cat === "all" || item.category === cat;
+        const matchFmt = fmt === "all" || item.format === fmt;
+        const hay = [item.offering, item.offering_details, item.seeking, item.seeking_details, item.display_name, item.location, item.category].join(" ").toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchCat && matchFmt && matchQ;
+      });
+
+      $("statListings").textContent = listings.filter(l => l.is_active !== false).length;
+      const root = $("listings");
+
+      if (filtered.length === 0) {
+        root.innerHTML = `
+          <div class="empty-state">
+            <h3>No swaps match that yet</h3>
+            <p>Try a different search, or be the first to post a swap like this.</p>
+          </div>`;
+        return;
+      }
+
+      root.innerHTML = filtered.map(item => {
+        const mine = currentUser && item.user_id === currentUser.id;
+        return `
+        <article class="card" data-id="${esc(item.id)}">
+          <div class="card-top">
+            <span class="tag ${categoryClass(item.category)}">${esc(item.category)}</span>
+            <span class="format">${esc(item.format)}</span>
+          </div>
+
+          <div class="swap-block">
+            <span class="swap-label">Offering</span>
+            <div class="swap-value">${esc(item.offering)}</div>
+            ${item.offering_details ? `<div class="swap-detail">${esc(item.offering_details)}</div>` : ""}
+          </div>
+
+          <div class="swap-arrow" aria-hidden="true">↓</div>
+
+          <div class="swap-block">
+            <span class="swap-label">Looking for</span>
+            <div class="swap-value">${esc(item.seeking)}</div>
+            ${item.seeking_details ? `<div class="swap-detail">${esc(item.seeking_details)}</div>` : ""}
+          </div>
+
+          <div class="card-meta">
+            <div class="person">
+              <div class="person-avatar" aria-hidden="true">${esc(initials(item.display_name))}</div>
+              <div style="min-width:0;">
+                <div class="person-name">${esc(item.display_name || "Someone")}</div>
+                <div class="person-sub">${esc(item.location || "Location flexible")}${item.availability ? " · " + esc(item.availability) : ""}</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              ${mine
+                ? `<button class="btn btn-ghost btn-small" data-action="delete" data-id="${esc(item.id)}">Remove</button>`
+                : `<button class="btn btn-outline btn-small" data-action="request" data-id="${esc(item.id)}">Propose swap</button>`
+              }
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+    /************************************************************
+     * DATA: LOAD
+     ************************************************************/
+    async function loadListings() {
+      if (!sb) {
+        listings = getDemoListings().sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+        renderListings();
+        return;
+      }
+      const { data, error } = await sb
+        .from("swaps_with_profile")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+      if (error) {
+        console.error("loadListings error", error);
+        // fallback: try base table
+        const res = await sb.from("swaps").select("*").eq("is_active", true).order("created_at", { ascending: false });
+        if (res.error) { toast("Couldn't load listings."); return; }
+        listings = res.data || [];
+      } else {
+        listings = data || [];
+      }
+      renderListings();
+    }
+
+    async function loadProfile() {
+      if (!sb || !currentUser) { currentProfile = null; return; }
+      const { data, error } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+      if (!error && data) currentProfile = data;
+      else {
+        // may not exist yet (trigger delay) — build a soft fallback
+        currentProfile = {
+          id: currentUser.id,
+          display_name: currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "You",
+          location: null, timezone: null, swaps_completed: 0
+        };
+      }
+    }
+
+    /************************************************************
+     * AUTH
+     ************************************************************/
+    function renderAuthArea() {
+      const area = $("authArea");
+      const inboxSignedOut = $("inboxSignedOut");
+      const inboxSignedIn = $("inboxSignedIn");
+      const inboxProfile = $("inboxProfile");
+
+      if (currentUser) {
+        const name = currentProfile?.display_name || currentUser.email?.split("@")[0] || "You";
+        area.innerHTML = `
+          <div class="profile-bar">
+            <span class="who">${esc(name)}</span>
+            <button class="btn btn-ghost btn-small" id="btnSignOut">Sign out</button>
+          </div>`;
+        $("btnSignOut").addEventListener("click", signOut);
+        inboxSignedOut.style.display = "none";
+        inboxSignedIn.style.display = "block";
+        inboxProfile.innerHTML = `<span style="font-size:13px;color:var(--ink-muted);">Signed in as <strong style="color:var(--ink);">${esc(name)}</strong></span>`;
+      } else {
+        area.innerHTML = `<button class="btn btn-primary btn-small" id="btnSignIn">Sign in</button>`;
+        $("btnSignIn").addEventListener("click", () => openModal("authModal"));
+        inboxSignedOut.style.display = "block";
+        inboxSignedIn.style.display = "none";
+        inboxProfile.innerHTML = "";
+      }
+    }
+
+    async function signOut() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      requests = [];
+      activeRequestId = null;
+      teardownRealtime();
+      renderAuthArea();
+      renderRequests();
+      renderRequestDetail();
+      toast("Signed out.");
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = $("authEmail").value.trim();
+      const err = $("authError");
+      const ok = $("authOk");
+      err.textContent = ""; ok.textContent = "";
+      if (!sb) { err.textContent = "Supabase isn't configured. Add your project URL and anon key in index.html."; return; }
+      $("btnAuthSubmit").disabled = true;
+      $("btnAuthSubmit").textContent = "Sending…";
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: CONFIG.REDIRECT_TO }
+      });
+      $("btnAuthSubmit").disabled = false;
+      $("btnAuthSubmit").textContent = "Send magic link";
+      if (error) { err.textContent = error.message; return; }
+      ok.textContent = "Magic link sent. Check your email to sign in.";
+      $("authForm").reset();
+    }
+
+    async function initAuth() {
+      if (!sb) {
+        // demo auth: local-only "signed in" persona
+        const s = loadDemoState();
+        if (s.demoUser) { currentUser = s.demoUser; currentProfile = s.demoProfile; }
+        renderAuthArea();
+        return;
+      }
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        await loadProfile();
+      }
+      renderAuthArea();
+      if (currentUser) { await loadRequests(); setupRealtime(); }
+
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        const nextUser = session?.user || null;
+        const changed = (nextUser?.id || null) !== (currentUser?.id || null);
+        currentUser = nextUser;
+        if (currentUser) {
+          await loadProfile();
+          renderAuthArea();
+          await loadRequests();
+          setupRealtime();
+          if (pendingAction) { const a = pendingAction; pendingAction = null; runPendingAction(a); }
+        } else {
+          currentProfile = null;
+          requests = [];
+          activeRequestId = null;
+          teardownRealtime();
+          renderAuthArea();
+          renderRequests();
+          renderRequestDetail();
+        }
+        if (changed && currentUser) toast("Signed in.");
+      });
+    }
+
+    function requireAuth(action) {
+      if (currentUser) return true;
+      pendingAction = action || null;
+      openModal("authModal");
+      return false;
+    }
+
+    function runPendingAction(action) {
+      if (!action) return;
+      if (action.type === "post") openModal("postModal");
+      if (action.type === "request" && action.swapId) openRequestModal(action.swapId);
+    }
+
+    // Demo sign-in (used when Supabase is not configured)
+    function demoSignIn(email) {
+      const name = email.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, c => c.toUpperCase()) || "You";
+      const demoUser = { id: "demo_me", email };
+      const demoProfile = { id: "demo_me", display_name: name, location: "", timezone: "", swaps_completed: 0 };
+      saveDemoState({ demoUser, demoProfile });
+      currentUser = demoUser;
+      currentProfile = demoProfile;
+      renderAuthArea();
+      renderRequests();
+      closeModal("authModal");
+      toast("Signed in (demo mode).");
+      if (pendingAction) { const a = pendingAction; pendingAction = null; runPendingAction(a); }
+    }
+    /************************************************************
+     * POST A SWAP
+     ************************************************************/
+    function openPostModal() {
+      if (!requireAuth({ type: "post" })) return;
+      // prefill name from profile
+      if (currentProfile?.display_name) $("postName").value = currentProfile.display_name;
+      if (currentProfile?.location) $("postLocation").value = currentProfile.location;
+      $("postError").textContent = "";
+      openModal("postModal");
+    }
+
+    async function handlePostSubmit(e) {
+      e.preventDefault();
+      const err = $("postError");
+      err.textContent = "";
+      if (!currentUser) { err.textContent = "Please sign in first."; return; }
+
+      const payload = {
+        category: $("postCategory").value,
+        format: $("postFormat").value,
+        offering: $("postOffering").value.trim(),
+        offering_details: $("postOfferingDetails").value.trim(),
+        seeking: $("postSeeking").value.trim(),
+        seeking_details: $("postSeekingDetails").value.trim(),
+        availability: $("postAvailability").value.trim(),
+        display_name: $("postName").value.trim(),
+        location: $("postLocation").value.trim()
+      };
+
+      if (!payload.offering || !payload.seeking || !payload.display_name) {
+        err.textContent = "Please fill in your name, what you offer, and what you're looking for.";
+        return;
+      }
+
+      $("btnPostSubmit").disabled = true;
+      $("btnPostSubmit").textContent = "Posting…";
+
+      try {
+        if (!sb) {
+          // demo mode
+          const listing = {
+            id: uid(),
+            user_id: currentUser.id,
+            is_active: true,
+            created_at: new Date().toISOString(),
+            ...payload
+          };
+          const s = loadDemoState();
+          const myListings = s.myListings || [];
+          myListings.unshift(listing);
+          saveDemoState({ myListings, demoProfile: { ...(s.demoProfile||{}), display_name: payload.display_name, location: payload.location } });
+          currentProfile = { ...(currentProfile||{}), display_name: payload.display_name, location: payload.location };
+          closeModal("postModal");
+          $("postForm").reset();
+          await loadListings();
+          renderAuthArea();
+          toast("Swap posted (demo mode).");
+          return;
+        }
+
+        // Upsert profile display name / location
+        await sb.from("profiles").upsert({
+          id: currentUser.id,
+          display_name: payload.display_name,
+          location: payload.location || null
+        }, { onConflict: "id" });
+
+        const { error } = await sb.from("swaps").insert({
+          user_id: currentUser.id,
+          category: payload.category,
+          format: payload.format,
+          offering: payload.offering,
+          offering_details: payload.offering_details || null,
+          seeking: payload.seeking,
+          seeking_details: payload.seeking_details || null,
+          availability: payload.availability || null,
+          is_active: true
+        });
+
+        if (error) throw error;
+
+        // refresh local profile
+        currentProfile = { ...(currentProfile || {}), display_name: payload.display_name, location: payload.location };
+        renderAuthArea();
+        closeModal("postModal");
+        $("postForm").reset();
+        await loadListings();
+        toast("Your swap is live!");
+      } catch (e2) {
+        console.error(e2);
+        err.textContent = e2.message || "Could not post the swap.";
+      } finally {
+        $("btnPostSubmit").disabled = false;
+        $("btnPostSubmit").textContent = "Post swap";
+      }
+    }
+
+    async function deleteListing(id) {
+      if (!confirm("Remove this listing?")) return;
+      if (!sb) {
+        const s = loadDemoState();
+        const myListings = (s.myListings || []).filter(l => l.id !== id);
+        const hiddenDemoIds = s.hiddenDemoIds || [];
+        // if it's a demo seed listing, hide it
+        if (DEMO_LISTINGS.find(d => d.id === id)) hiddenDemoIds.push(id);
+        saveDemoState({ myListings, hiddenDemoIds });
+        await loadListings();
+        toast("Listing removed.");
+        return;
+      }
+      const { error } = await sb.from("swaps").update({ is_active: false }).eq("id", id).eq("user_id", currentUser.id);
+      if (error) { toast("Couldn't remove listing."); return; }
+      await loadListings();
+      toast("Listing removed.");
+    }
+    /************************************************************
+     * REQUESTS
+     ************************************************************/
+    function openRequestModal(swapId) {
+      if (!requireAuth({ type: "request", swapId })) return;
+      const swap = listings.find(l => l.id === swapId);
+      if (!swap) { toast("That listing isn't available."); return; }
+      if (swap.user_id === currentUser.id) { toast("That's your own listing."); return; }
+
+      $("requestSwapId").value = swap.id;
+      $("requestModalSub").textContent = `Propose a swap with ${swap.display_name || "this person"}.`;
+      $("reqOffering").textContent = swap.offering;
+      $("reqOfferingDetails").textContent = swap.offering_details || "";
+      $("reqOfferingDetails").style.display = swap.offering_details ? "block" : "none";
+      $("reqSeeking").textContent = swap.seeking;
+      $("reqYourOffer").value = "";
+      $("reqSlot").value = "";
+      $("reqNote").value = "";
+      $("requestError").textContent = "";
+      openModal("requestModal");
+    }
+
+    async function handleRequestSubmit(e) {
+      e.preventDefault();
+      const err = $("requestError");
+      err.textContent = "";
+      if (!currentUser) { err.textContent = "Please sign in first."; return; }
+      const swapId = $("requestSwapId").value;
+      const yourOffer = $("reqYourOffer").value.trim();
+      if (!yourOffer) { err.textContent = "Please say what you can offer in return."; return; }
+
+      $("btnRequestSubmit").disabled = true;
+      $("btnRequestSubmit").textContent = "Sending…";
+
+      try {
+        if (!sb) {
+          const swap = listings.find(l => l.id === swapId);
+          const req = {
+            id: uid(),
+            swap_id: swapId,
+            requester_id: currentUser.id,
+            requester_name: currentProfile?.display_name || "You",
+            owner_name: swap?.display_name || "Listing owner",
+            owner_id: swap?.user_id || "demo",
+            swap_offering: swap?.offering || "",
+            swap_seeking: swap?.seeking || "",
+            your_offer: yourOffer,
+            proposed_slot: $("reqSlot").value.trim() || null,
+            note: $("reqNote").value.trim() || null,
+            status: "pending",
+            meeting_link: null,
+            created_at: new Date().toISOString()
+          };
+          const s = loadDemoState();
+          const myRequests = s.myRequests || [];
+          myRequests.unshift(req);
+          saveDemoState({ myRequests });
+          closeModal("requestModal");
+          await loadRequests();
+          toast("Request sent (demo mode).");
+          document.getElementById("inbox").scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+
+        const { error } = await sb.from("swap_requests").insert({
+          swap_id: swapId,
+          requester_id: currentUser.id,
+          your_offer: yourOffer,
+          proposed_slot: $("reqSlot").value.trim() || null,
+          note: $("reqNote").value.trim() || null,
+          status: "pending"
+        });
+        if (error) throw error;
+
+        closeModal("requestModal");
+        await loadRequests();
+        toast("Request sent!");
+        document.getElementById("inbox").scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (e2) {
+        console.error(e2);
+        err.textContent = e2.message || "Could not send the request.";
+      } finally {
+        $("btnRequestSubmit").disabled = false;
+        $("btnRequestSubmit").textContent = "Send request";
+      }
+    }
+
+    async function loadRequests() {
+      if (!currentUser) { requests = []; renderRequests(); return; }
+      if (!sb) {
+        requests = getDemoRequests().sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+        renderRequests();
+        renderRequestDetail();
+        return;
+      }
+
+      // Fetch requests where I'm the requester
+      const mine = await sb
+        .from("swap_requests")
+        .select("*, swaps(offering,seeking,user_id,profiles:profiles!swaps_user_id_fkey(display_name))")
+        .eq("requester_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      // Fetch requests on my listings
+      const { data: mySwaps } = await sb.from("swaps").select("id").eq("user_id", currentUser.id);
+      const mySwapIds = (mySwaps || []).map(s => s.id);
+      let incoming = { data: [] };
+      if (mySwapIds.length > 0) {
+        incoming = await sb
+          .from("swap_requests")
+          .select("*, swaps(offering,seeking,user_id), requester:profiles!swap_requests_requester_id_fkey(display_name)")
+          .in("swap_id", mySwapIds)
+          .order("created_at", { ascending: false });
+      }
+
+      if (mine.error) console.error(mine.error);
+      if (incoming.error) console.error(incoming.error);
+
+      const map = new Map();
+      for (const r of (mine.data || [])) {
+        map.set(r.id, normalizeRequest(r, "outgoing"));
+      }
+      for (const r of (incoming.data || [])) {
+        map.set(r.id, normalizeRequest(r, "incoming"));
+      }
+      requests = Array.from(map.values()).sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+      renderRequests();
+      renderRequestDetail();
+    }
+
+    function normalizeRequest(r, direction) {
+      const swap = r.swaps || {};
+      const ownerName = swap.profiles?.display_name || r.owner_name || "Listing owner";
+      const requesterName = r.requester?.display_name || r.requester_name || "Requester";
+      return {
+        ...r,
+        direction,
+        swap_offering: swap.offering || r.swap_offering || "",
+        swap_seeking: swap.seeking || r.swap_seeking || "",
+        owner_name: ownerName,
+        requester_name: requesterName,
+        owner_id: swap.user_id || r.owner_id || null
+      };
+    }
+
+    function renderRequests() {
+      const root = $("requestList");
+      if (!currentUser) { root.innerHTML = ""; return; }
+      if (requests.length === 0) {
+        root.innerHTML = `<div class="inbox-detail-empty"><p style="margin:0;">No requests yet.</p><p style="margin:6px 0 0;font-size:13px;">When you propose a swap or someone contacts you, it will appear here.</p></div>`;
+        return;
+      }
+      root.innerHTML = requests.map(r => {
+        const other = r.direction === "incoming" ? r.requester_name : r.owner_name;
+        const title = r.swap_offering || "Skill swap";
+        return `
+          <div class="inbox-item ${r.id === activeRequestId ? "active" : ""}" data-req-id="${esc(r.id)}">
+            <div class="inbox-item-top">
+              <div class="inbox-item-title">${esc(title)}</div>
+              <span class="status-pill status-${esc(r.status)}">${esc(r.status)}</span>
+            </div>
+            <div class="inbox-item-sub">${r.direction === "incoming" ? "From" : "To"} ${esc(other)} · ${esc(timeAgo(r.created_at))}</div>
+          </div>`;
+      }).join("");
+    }
+    function selectRequest(id) {
+      activeRequestId = id;
+      renderRequests();
+      renderRequestDetail();
+      loadMessages(id);
+    }
+
+    function getActiveRequest() {
+      return requests.find(r => r.id === activeRequestId) || null;
+    }
+
+    function renderRequestDetail() {
+      const r = getActiveRequest();
+      const empty = $("requestDetailEmpty");
+      const content = $("requestDetailContent");
+      if (!r) {
+        empty.style.display = "block";
+        content.style.display = "none";
+        return;
+      }
+      empty.style.display = "none";
+      content.style.display = "flex";
+
+      const isOwner = currentUser && (r.owner_id === currentUser.id || (r.direction === "incoming"));
+      const isRequester = currentUser && (r.requester_id === currentUser.id || (r.direction === "outgoing"));
+      const other = r.direction === "incoming" ? r.requester_name : r.owner_name;
+
+      $("threadTitle").textContent = r.swap_offering || "Skill swap";
+      $("threadSubtitle").textContent = `${r.direction === "incoming" ? "Incoming request from" : "You requested from"} ${other}`;
+      const statusEl = $("threadStatus");
+      statusEl.textContent = r.status;
+      statusEl.className = "status-pill status-" + r.status;
+
+      $("threadTheirOffer").textContent = r.your_offer || "—";
+      $("threadSlot").textContent = r.proposed_slot || "Flexible / not specified";
+      $("threadNote").textContent = r.note || "—";
+
+      if (r.meeting_link) {
+        $("threadMeetingRow").style.display = "flex";
+        $("threadMeeting").innerHTML = `<a href="${esc(r.meeting_link)}" target="_blank" rel="noopener noreferrer">${esc(r.meeting_link)}</a>`;
+      } else {
+        $("threadMeetingRow").style.display = "none";
+        $("threadMeeting").innerHTML = "";
+      }
+
+      // Actions
+      const actions = $("threadActions");
+      const buttons = [];
+      if (isOwner && r.status === "pending") {
+        buttons.push(`<button class="btn btn-primary btn-small" data-req-action="accept">Accept</button>`);
+        buttons.push(`<button class="btn btn-outline btn-small" data-req-action="decline">Decline</button>`);
+      }
+      if (r.status === "accepted") {
+        buttons.push(`<button class="btn btn-outline btn-small" data-req-action="complete">Mark completed</button>`);
+      }
+      if (isRequester && r.status === "pending") {
+        buttons.push(`<span style="font-size:13px;color:var(--ink-muted);">Waiting for a response.</span>`);
+      }
+      if (r.status === "declined") {
+        buttons.push(`<span style="font-size:13px;color:var(--ink-muted);">This request was declined.</span>`);
+      }
+      if (r.status === "completed") {
+        buttons.push(`<span style="font-size:13px;color:var(--ink-muted);">Swap completed — nice work.</span>`);
+      }
+      actions.innerHTML = buttons.join("") || `<span style="font-size:13px;color:var(--ink-muted);">No actions available.</span>`;
+
+      // Meeting link input: show when accepted
+      const showMeeting = r.status === "accepted";
+      $("meetingLinkRow").style.display = showMeeting ? "flex" : "none";
+      $("meetingLinkInput").value = r.meeting_link || "";
+    }
+
+    async function updateRequestStatus(status) {
+      const r = getActiveRequest();
+      if (!r) return;
+      if (!sb) {
+        const s = loadDemoState();
+        const myRequests = (s.myRequests || []).map(x => x.id === r.id ? { ...x, status } : x);
+        saveDemoState({ myRequests });
+        await loadRequests();
+        activeRequestId = r.id;
+        renderRequests();
+        renderRequestDetail();
+        toast(`Request ${status}.`);
+        return;
+      }
+      const { error } = await sb.from("swap_requests").update({ status }).eq("id", r.id);
+      if (error) { toast("Couldn't update request: " + error.message); return; }
+      await loadRequests();
+      activeRequestId = r.id;
+      renderRequests();
+      renderRequestDetail();
+      toast(`Request ${status}.`);
+    }
+
+    async function saveMeetingLink() {
+      const r = getActiveRequest();
+      if (!r) return;
+      const link = $("meetingLinkInput").value.trim();
+      if (!link) { toast("Paste a meeting link first."); return; }
+      try { new URL(link); } catch { toast("Please enter a valid URL."); return; }
+
+      if (!sb) {
+        const s = loadDemoState();
+        const myRequests = (s.myRequests || []).map(x => x.id === r.id ? { ...x, meeting_link: link } : x);
+        saveDemoState({ myRequests });
+        await loadRequests();
+        activeRequestId = r.id;
+        renderRequests();
+        renderRequestDetail();
+        toast("Meeting link saved.");
+        return;
+      }
+      const { error } = await sb.from("swap_requests").update({ meeting_link: link }).eq("id", r.id);
+      if (error) { toast("Couldn't save link: " + error.message); return; }
+      await loadRequests();
+      activeRequestId = r.id;
+      renderRequests();
+      renderRequestDetail();
+      toast("Meeting link saved.");
+    }
+
+    /************************************************************
+     * MESSAGES
+     ************************************************************/
+    async function loadMessages(requestId) {
+      if (!requestId) { activeMessages = []; renderMessages(); return; }
+      if (!sb) {
+        activeMessages = getDemoMessages().filter(m => m.request_id === requestId).sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+        renderMessages();
+        return;
+      }
+      const { data, error } = await sb
+        .from("messages")
+        .select("*, sender:profiles!messages_sender_id_fkey(display_name)")
+        .eq("request_id", requestId)
+        .order("created_at", { ascending: true });
+      if (error) { console.error(error); return; }
+      activeMessages = (data || []).map(m => ({
+        ...m,
+        sender_name: m.sender?.display_name || "Someone"
+      }));
+      renderMessages();
+    }
+
+    function renderMessages() {
+      const root = $("messages");
+      if (!activeRequestId) { root.innerHTML = ""; return; }
+      if (activeMessages.length === 0) {
+        root.innerHTML = `<div class="messages-empty">No messages yet. Say hi and sort out the details.</div>`;
+        return;
+      }
+      root.innerHTML = activeMessages.map(m => {
+        const mine = currentUser && m.sender_id === currentUser.id;
+        return `
+          <div class="msg ${mine ? "mine" : "theirs"}">
+            <div class="msg-body">${esc(m.body)}</div>
+            <div class="msg-meta">${mine ? "You" : esc(m.sender_name || "Them")} · ${esc(timeAgo(m.created_at))}</div>
+          </div>`;
+      }).join("");
+      root.scrollTop = root.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const r = getActiveRequest();
+      const input = $("messageInput");
+      const body = input.value.trim();
+      if (!r || !body) return;
+      if (!currentUser) { toast("Sign in to send messages."); return; }
+
+      if (!sb) {
+        const s = loadDemoState();
+        const msgs = s.myMessages || [];
+        msgs.push({
+          id: uid(),
+          request_id: r.id,
+          sender_id: currentUser.id,
+          sender_name: currentProfile?.display_name || "You",
+          body,
+          created_at: new Date().toISOString()
+        });
+        saveDemoState({ myMessages: msgs });
+        input.value = "";
+        await loadMessages(r.id);
+        return;
+      }
+
+      const { error } = await sb.from("messages").insert({
+        request_id: r.id,
+        sender_id: currentUser.id,
+        body
+      });
+      if (error) { toast("Couldn't send: " + error.message); return; }
+      input.value = "";
+      await loadMessages(r.id);
+    }
+    /************************************************************
+     * REALTIME
+     ************************************************************/
+    function setupRealtime() {
+      if (!sb || !currentUser) return;
+      teardownRealtime();
+      realtimeChannel = sb.channel("skillswap-" + currentUser.id)
+        .on("postgres_changes", { event: "*", schema: "public", table: "swap_requests" }, async (payload) => {
+          // refresh requests on any change; cheap and safe
+          await loadRequests();
+          if (activeRequestId) {
+            // keep detail fresh
+            renderRequestDetail();
+          }
+          if (payload.eventType === "INSERT") {
+            const row = payload.new;
+            if (row && row.requester_id !== currentUser.id) toast("New swap request received.");
+            else if (row) toast("Request sent.");
+          } else if (payload.eventType === "UPDATE") {
+            toast("A swap request was updated.");
+          }
+        })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, async (payload) => {
+          const row = payload.new;
+          if (!row) return;
+          // If it's for the open thread, append/load; otherwise nudge
+          if (row.request_id === activeRequestId) {
+            await loadMessages(activeRequestId);
+          } else {
+            // check if this request belongs to us
+            const belongs = requests.some(r => r.id === row.request_id);
+            if (belongs && row.sender_id !== currentUser.id) toast("New message received.");
+          }
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") console.log("Realtime subscribed");
+        });
+    }
+
+    function teardownRealtime() {
+      if (realtimeChannel && sb) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+    }
+    /************************************************************
+     * EVENTS / INIT
+     ************************************************************/
+    function bindEvents() {
+      // Auth
+      $("btnSignIn")?.addEventListener("click", () => openModal("authModal"));
+      $("authForm").addEventListener("submit", (e) => {
+        if (!sb) { e.preventDefault(); const email = $("authEmail").value.trim(); if (email) demoSignIn(email); return; }
+        handleAuthSubmit(e);
+      });
+
+      // Post
+      $("btnHeroPost").addEventListener("click", openPostModal);
+      $("btnBoardPost").addEventListener("click", openPostModal);
+      $("postForm").addEventListener("submit", handlePostSubmit);
+
+      // Request
+      $("requestForm").addEventListener("submit", handleRequestSubmit);
+
+      // Filters
+      $("searchInput").addEventListener("input", renderListings);
+      $("categoryFilter").addEventListener("change", renderListings);
+      $("formatFilter").addEventListener("change", renderListings);
+
+      // Listings actions (delegation)
+      $("listings").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-id");
+        const action = btn.getAttribute("data-action");
+        if (action === "request") openRequestModal(id);
+        if (action === "delete") deleteListing(id);
+      });
+
+      // Inbox
+      $("requestList").addEventListener("click", (e) => {
+        const item = e.target.closest("[data-req-id]");
+        if (!item) return;
+        selectRequest(item.getAttribute("data-req-id"));
+      });
+      $("btnRefreshInbox").addEventListener("click", () => { loadRequests().then(() => { if (activeRequestId) loadMessages(activeRequestId); }); toast("Refreshed."); });
+
+      $("threadActions").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-req-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-req-action");
+        if (action === "accept") updateRequestStatus("accepted");
+        if (action === "decline") updateRequestStatus("declined");
+        if (action === "complete") updateRequestStatus("completed");
+      });
+
+      $("btnSaveMeeting").addEventListener("click", saveMeetingLink);
+      $("btnSendMessage").addEventListener("click", sendMessage);
+      $("messageInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); sendMessage(); }
+      });
+
+      // Modal close
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAllModals();
+      });
+
+      // Nav inbox anchor: if signed out, nudge gently (still scrolls)
+      $("navInbox").addEventListener("click", () => { /* default anchor */ });
+    }
+
+    async function init() {
+      bindEvents();
+
+      // Config notice
+      if (!isConfigured()) {
+        $("configNotice").style.display = "block";
+        $("authConfigWarning").style.display = "block";
+      }
+
+      await initAuth();
+      await loadListings();
+      await loadRequests();
+
+      // If landing with #inbox and a hash etc., nothing special needed.
+      // Refresh listings periodically in demo mode? No need.
+    }
+
+    init();
+  </script>
+</body>
+</html>
